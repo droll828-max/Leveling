@@ -50,9 +50,15 @@ function liveSum(c, seconds) {
   return Math.round(seconds / 3600 * (c.rate || 0));
 }
 
+function paidOf(c) {
+  return Math.max(0, Math.round(c.paidRub || c.prepayRub || 0));
+}
+
 function charNumbersHtml(c) {
   const seconds = liveSeconds(c);
   const sum = liveSum(c, seconds);
+  const paid = paidOf(c);
+  const left = Math.max(0, paid - sum);
   return '' +
     '<div class="number-box">' +
       '<span class="number-label">Отработано</span>' +
@@ -61,13 +67,25 @@ function charNumbersHtml(c) {
     '<div class="number-box">' +
       '<span class="number-label">Стоимость</span>' +
       '<div class="number-sum">' + fmtRub(sum) + ' ₽ <small>' + fmtRub(c.rate || 0) + ' ₽/час</small></div>' +
-    '</div>';
+    '</div>' +
+    (paid > 0 ?
+      '<div class="number-box">' +
+        '<span class="number-label">Оплачено всего</span>' +
+        '<div class="number-sum">' + fmtRub(paid) + ' ₽</div>' +
+      '</div>' +
+      '<div class="number-box">' +
+        '<span class="number-label">Остаток</span>' +
+        '<div class="number-sum">' + fmtRub(left) + ' ₽ <small>' + (left > 0 ? '' : 'израсходована') + '</small></div>' +
+      '</div>' : '');
 }
 
 function charMetaHtml(c) {
   const seconds = liveSeconds(c);
   const sum = liveSum(c, seconds);
-  return 'Отработано: ' + fmtDuration(seconds) + ' · Стоимость: ' + fmtRub(sum) + ' ₽';
+  const paid = paidOf(c);
+  const left = Math.max(0, paid - sum);
+  return 'Отработано: ' + fmtDuration(seconds) + ' · Стоимость: ' + fmtRub(sum) + ' ₽' +
+    (paid > 0 ? ' · Оплачено: ' + fmtRub(paid) + ' ₽ · Остаток: ' + (left > 0 ? fmtRub(left) + ' ₽' : 'израсходована') : '');
 }
 
 function getParamId() {

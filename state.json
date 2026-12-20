@@ -1,5 +1,5 @@
 {
-  "publishedAt": "2026-12-20T12:04:58.560Z",
+  "publishedAt": "2026-12-20T12:47:22.825Z",
   "characters": [
     {
       "id": "mr-droll",
@@ -7,9 +7,10 @@
       "armoryUrl": "https://worldofwarcraft.blizzard.com/ru-ru/forever/eu/armory/character/mr-droll",
       "rate": 325,
       "note": "",
-      "status": "paused",
-      "seconds": 2585,
-      "sumRub": 233
+      "status": "running",
+      "seconds": 100,
+      "sumRub": 9,
+      "payments": []
     }
   ]
 }

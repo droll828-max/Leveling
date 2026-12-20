@@ -452,6 +452,20 @@ input { font-family: inherit; }
 
 .number-sum small { font-size: 0.5em; font-weight: 700; color: var(--muted); }
 
+.btn--sm { padding: 8px 14px; font-size: 13px; }
+
+.pay-log { margin-top: 10px; display: grid; gap: 4px; max-width: 560px; }
+
+.pay-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pay-x { margin-left: auto; padding: 0 4px; color: var(--faint); }
+
 .rate-row {
   display: flex;
   flex-wrap: wrap;

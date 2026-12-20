@@ -53,6 +53,7 @@ function defaultState() {
         status: 'paused',
         segments: [],
         publishedSeconds: 0,
+        payments: [],
         createdAt: new Date().toISOString()
       }
     ],
@@ -66,6 +67,12 @@ function loadState() {
     if (!raw) return defaultState();
     const st = JSON.parse(raw);
     if (!st || !Array.isArray(st.characters)) return defaultState();
+    for (const c of st.characters) {
+      if (!Array.isArray(c.payments)) {
+        const legacy = Math.max(0, Math.round(c.paidRub || c.prepayRub || 0));
+        c.payments = legacy > 0 ? [{ ts: c.createdAt || new Date().toISOString(), rub: legacy, type: 'prepay' }] : [];
+      }
+    }
     return st;
   } catch (e) {
     return defaultState();
@@ -97,6 +104,10 @@ function closeOpenSegment(c) {
 
 function charById(id) {
   return state.characters.find((c) => c.id === id);
+}
+
+function paidOf(c) {
+  return Math.max(0, (c.payments || []).reduce((acc, p) => acc + (Number(p.rub) || 0), 0));
 }
 
 // ---------- действия ----------
@@ -136,6 +147,27 @@ function removeChar(id) {
   render();
 }
 
+function addPay(id) {
+  const c = charById(id);
+  if (!c) return;
+  const input = document.querySelector('.char-card[data-id="' + CSS.escape(id) + '"] [data-pay-sum]');
+  const v = parseFloat(input ? input.value : '');
+  if (!Number.isFinite(v) || v <= 0) { alert('Введите сумму платежа.'); return; }
+  if (!Array.isArray(c.payments)) c.payments = [];
+  c.payments.push({ ts: new Date().toISOString(), rub: Math.round(v), type: c.payments.length ? 'extra' : 'prepay' });
+  saveState();
+  render();
+}
+
+function removePay(id, idx) {
+  const c = charById(id);
+  if (!c || !Array.isArray(c.payments) || !c.payments[idx]) return;
+  if (!window.confirm('Удалить платёж ' + fmtRub(c.payments[idx].rub) + ' ₽ из истории?')) return;
+  c.payments.splice(idx, 1);
+  saveState();
+  render();
+}
+
 function addChar() {
   const name = $('#new-name').value.trim();
   const id = ($('#new-id').value.trim() || autoId(name)).toLowerCase();
@@ -151,6 +183,7 @@ function addChar() {
     status: 'paused',
     segments: [],
     publishedSeconds: 0,
+    payments: [],
     createdAt: new Date().toISOString()
   });
   saveState();
@@ -175,7 +208,9 @@ function buildStateJson() {
         note: c.note,
         status: c.status,
         seconds,
-        sumRub: Math.round(seconds / 3600 * (c.rate || 0))
+        sumRub: Math.round(seconds / 3600 * (c.rate || 0)),
+        paidRub: paidOf(c),
+        payments: (c.payments || []).map((p) => ({ ts: p.ts, rub: p.rub, type: p.type || 'extra' }))
       };
     })
   };
@@ -272,6 +307,7 @@ function render() {
   for (const c of state.characters) {
     const seconds = activeSeconds(c);
     const sum = seconds / 3600 * (c.rate || 0);
+    const paid = paidOf(c);
     const card = document.createElement('article');
     card.className = 'char-card' + (c.status === 'running' ? ' char-card--running' : '');
     card.dataset.id = c.id;
@@ -294,12 +330,32 @@ function render() {
           '<span class="number-label">Стоимость</span>' +
           '<div class="number-sum"><span data-sum>' + fmtRub(sum) + '</span> ₽ <small data-dur>' + fmtDuration(seconds) + '</small></div>' +
         '</div>' +
+        '<div class="number-box">' +
+          '<span class="number-label">Оплачено всего</span>' +
+          '<div class="number-sum"><span data-paid>' + fmtRub(paid) + '</span> ₽</div>' +
+        '</div>' +
+        '<div class="number-box">' +
+          '<span class="number-label">Остаток</span>' +
+          '<div class="number-sum"><span data-left>' + fmtRub(Math.max(0, paid - sum)) + '</span> ₽ <small data-left-note>' + (paid > 0 ? (paid - sum > 0 ? '' : 'израсходована') : 'платежей нет') + '</small></div>' +
+        '</div>' +
       '</div>' +
       '<div class="rate-row">' +
         '<span class="number-label" style="margin:0">Ставка</span>' +
         '<input class="rate-input" type="number" min="0" step="1" value="' + c.rate + '" data-rate>' +
         '<span class="rate-suffix">₽/час · по договорённости</span>' +
       '</div>' +
+      '<div class="rate-row">' +
+        '<span class="number-label" style="margin:0">Платёж</span>' +
+        '<input class="rate-input" type="number" min="1" step="1" placeholder="сумма" data-pay-sum>' +
+        '<button type="button" class="btn btn--sm" data-act="pay"><span class="transition" aria-hidden="true"></span><span class="label">+ Доплата</span></button>' +
+        '<span class="rate-suffix">₽ — предоплата и доплаты складываются в «Оплачено всего»</span>' +
+      '</div>' +
+      ((c.payments || []).length ?
+        '<div class="pay-log">' + c.payments.map((p, i) =>
+          '<div class="pay-row">' +
+            '<span>' + (p.type === 'prepay' ? 'Предоплата' : 'Доплата') + ' · ' + fmtDateTime(p.ts) + ' · ' + fmtRub(p.rub) + ' ₽</span>' +
+            '<button type="button" class="pay-x link-ghost" data-act="unpay" data-i="' + i + '">×</button>' +
+          '</div>').join('') + '</div>' : '') +
       '<div class="char-actions">' +
         (c.status === 'done' ? '' :
           c.status === 'running'
@@ -321,6 +377,8 @@ function render() {
       else if (act === 'pause') pauseChar(c.id);
       else if (act === 'done') doneChar(c.id);
       else if (act === 'remove') removeChar(c.id);
+      else if (act === 'pay') addPay(c.id);
+      else if (act === 'unpay') removePay(c.id, parseInt(btn.dataset.i, 10));
       else if (act === 'copy-link') {
         copyText(clientLink(c.id)).then((ok) => {
           if (ok) flashCopied(btn, 'Ссылка скопирована');
@@ -334,6 +392,7 @@ function render() {
       saveState();
       render();
     });
+
 
     wrap.appendChild(card);
   }
@@ -355,9 +414,14 @@ setInterval(() => {
     const card = document.querySelector('.char-card[data-id="' + CSS.escape(c.id) + '"]');
     if (!card) continue;
     const seconds = activeSeconds(c);
+    const sum = seconds / 3600 * (c.rate || 0);
+    const paid = paidOf(c);
+    const left = Math.max(0, paid - sum);
     card.querySelector('[data-timer]').textContent = fmtClock(seconds);
-    card.querySelector('[data-sum]').textContent = fmtRub(seconds / 3600 * (c.rate || 0));
+    card.querySelector('[data-sum]').textContent = fmtRub(sum);
     card.querySelector('[data-dur]').textContent = fmtDuration(seconds);
+    card.querySelector('[data-left]').textContent = fmtRub(left);
+    card.querySelector('[data-left-note]').textContent = paid > 0 ? (left > 0 ? '' : 'израсходована') : 'платежей нет';
     dirty = true;
   }
   return dirty;
