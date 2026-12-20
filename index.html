@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forever Leveling | Панель прокачки — WoW Forever</title>
+  <meta name="description" content="Панель учёта прокачки персонажей WoW Forever: таймер работы, расчёт стоимости, данные армори.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container header-inner">
+      <a class="logo" href="#">
+        <span class="logo-mark" aria-hidden="true">
+          <!-- icon: lucide/timer (ISC) via iconify -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></g></svg>
+        </span>
+        <span class="logo-text">Droll<span class="logo-dot">.</span>Forever<span class="logo-dot">.</span>Leveling</span>
+      </a>
+      <div class="header-badge">Панель управления · WoW Forever</div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- HERO -->
+    <section class="hero">
+      <canvas class="hero-embers" aria-hidden="true"></canvas>
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1 class="hero-title">Прокачка<br>персонажей</h1>
+            <p class="hero-sub">Учёт рабочего времени и стоимости прокачки. Старт и пауза — только здесь; клиент видит страницу просмотра без кнопок управления.</p>
+          </div>
+          <div class="hero-emblem" aria-hidden="true">
+            <div class="emblem-ring">
+              <!-- icon: lucide/timer (ISC) via iconify -->
+              <svg width="56" height="56" viewBox="0 0 24 24" fill="none"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></g></svg>
+            </div>
+            <div class="emblem-label">Forever Realm · PvP</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PUBLISH -->
+    <section class="publish-section">
+      <div class="container">
+        <h2 class="section-label">Обновление для клиента</h2>
+        <div class="publish-bar">
+          <div class="publish-row">
+            <!-- icon: lucide/download (ISC) via iconify -->
+            <button type="button" class="btn btn--primary" id="publish-download"><span class="transition" aria-hidden="true"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></g></svg><span class="label">Скачать state.json</span></button>
+            <!-- icon: lucide/copy (ISC) via iconify -->
+            <button type="button" class="btn" id="publish-copy"><span class="transition" aria-hidden="true"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></g></svg><span class="label">Скопировать JSON</span></button>
+            <!-- icon: lucide/external-link (ISC) via iconify -->
+            <button type="button" class="btn" id="publish-github"><span class="transition" aria-hidden="true"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></g></svg><span class="label">Открыть state.json на GitHub</span></button>
+            <p class="publish-status" id="publish-status">Данные ещё не публиковались.</p>
+          </div>
+          <div class="settings-grid">
+            <div>
+              <label class="field-label" for="repo-url">Ссылка на репозиторий GitHub</label>
+              <input class="text-input" id="repo-url" type="text" placeholder="https://github.com/ваш-аккаунт/Leveling" autocomplete="off">
+            </div>
+            <div>
+              <label class="field-label" for="site-url">Адрес этого сайта (для ссылок клиенту)</label>
+              <input class="text-input" id="site-url" type="text" placeholder="https://ваш-проект.vercel.app" autocomplete="off">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHARACTERS -->
+    <section class="chars-section">
+      <div class="container">
+        <h2 class="section-label">Персонажи</h2>
+        <div class="chars-grid" id="chars"></div>
+      </div>
+    </section>
+
+    <!-- ADD -->
+    <section class="add-section">
+      <div class="container">
+        <h2 class="section-label">Добавить персонажа</h2>
+        <div class="add-card">
+          <div class="add-grid">
+            <div>
+              <label class="field-label" for="new-name">Имя персонажа</label>
+              <input class="text-input" id="new-name" type="text" placeholder="Например: Mr Droll" autocomplete="off">
+            </div>
+            <div>
+              <label class="field-label" for="new-id">Короткий ID (латиницей, для ссылки)</label>
+              <input class="text-input" id="new-id" type="text" placeholder="mr-droll" autocomplete="off">
+            </div>
+            <div>
+              <label class="field-label" for="new-armory">Ссылка на армори</label>
+              <input class="text-input" id="new-armory" type="text" placeholder="https://worldofwarcraft.blizzard.com/.../character/имя" autocomplete="off">
+            </div>
+            <div>
+              <label class="field-label" for="new-rate">Ставка, ₽/час (по договорённости)</label>
+              <input class="text-input" id="new-rate" type="number" min="0" step="1" value="325">
+            </div>
+            <div>
+              <label class="field-label" for="new-note">Заметка (кто клиент)</label>
+              <input class="text-input" id="new-note" type="text" placeholder="Необязательно" autocomplete="off">
+            </div>
+          </div>
+          <!-- icon: lucide/plus (ISC) via iconify -->
+          <button type="button" class="btn btn--go" id="add-btn"><span class="transition" aria-hidden="true"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></g></svg><span class="label">Добавить</span></button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>© 2026 Forever Leveling</span>
+      <span class="footer-sep">·</span>
+      <span>Внутренний проект гильдии. Не является публичной офертой.</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

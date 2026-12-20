@@ -1,0 +1,205 @@
+{
+  "fetchedAt": "2026-12-20T07:52:33+00:00",
+  "characters": {
+    "mr-droll": {
+      "ok": true,
+      "fullName": "Mr Droll",
+      "level": 35,
+      "race": "Человек",
+      "class": "Воин",
+      "faction": "Альянс",
+      "gender": "Муж.",
+      "guild": "Just Pull",
+      "ruleset": "PvP",
+      "updatedAt": "2026-12-18T10:46:21Z",
+      "checkedAt": "2026-12-20T07:52:36+00:00",
+      "stats": [
+        {
+          "label": "Здоровье",
+          "value": 2529
+        },
+        {
+          "label": "Сила",
+          "value": 117
+        },
+        {
+          "label": "Ловкость",
+          "value": 65
+        },
+        {
+          "label": "Интеллект",
+          "value": 36
+        },
+        {
+          "label": "Выносливость",
+          "value": 154
+        },
+        {
+          "label": "Дух",
+          "value": 66
+        },
+        {
+          "label": "Критический удар",
+          "value": "6.4%"
+        },
+        {
+          "label": "Сила атаки",
+          "value": 343
+        },
+        {
+          "label": "Скорость атаки",
+          "value": 2
+        },
+        {
+          "label": "Броня",
+          "value": 2209
+        },
+        {
+          "label": "Бонусная броня",
+          "value": 56
+        },
+        {
+          "label": "Блокирование",
+          "value": 13
+        },
+        {
+          "label": "Уклонение",
+          "value": "6.5%"
+        },
+        {
+          "label": "Парирование",
+          "value": "8%"
+        }
+      ],
+      "specs": [
+        {
+          "name": "Оружие",
+          "points": 2
+        },
+        {
+          "name": "Защита",
+          "points": 29
+        }
+      ],
+      "professions": [
+        {
+          "name": "Кожевничество",
+          "current": 213,
+          "max": 225,
+          "icon": "avatars/icons/136247.jpg"
+        },
+        {
+          "name": "Кузнечное дело",
+          "current": 151,
+          "max": 225,
+          "icon": "avatars/icons/136241.jpg"
+        },
+        {
+          "name": "Кулинария",
+          "current": 146,
+          "max": 225,
+          "icon": "avatars/icons/133971.jpg"
+        },
+        {
+          "name": "Рыбная ловля",
+          "current": 30,
+          "max": 75,
+          "icon": "avatars/icons/136245.jpg"
+        },
+        {
+          "name": "Первая помощь",
+          "current": 186,
+          "max": 225,
+          "icon": "avatars/icons/135966.jpg"
+        }
+      ],
+      "pvp": {
+        "honorableKills": 5,
+        "rank": 0
+      },
+      "gear": [
+        {
+          "slot": "Голова",
+          "name": "Посеребренный плетеный шлем ветерана",
+          "enchant": null
+        },
+        {
+          "slot": "Шея",
+          "name": "Эфемерное колье",
+          "enchant": null
+        },
+        {
+          "slot": "Плечи",
+          "name": "Антимагическое наплечье",
+          "enchant": null
+        },
+        {
+          "slot": "Спина",
+          "name": "Пелерина изменчивой энергии",
+          "enchant": null
+        },
+        {
+          "slot": "Грудь",
+          "name": "Посеребренная плетеная рубашка ветерана",
+          "enchant": null
+        },
+        {
+          "slot": "Запястья",
+          "name": "Накулачники боевого горна с меткой зверя",
+          "enchant": "+4 к выносливости"
+        },
+        {
+          "slot": "Кисти рук",
+          "name": "Захваты огра",
+          "enchant": null
+        },
+        {
+          "slot": "Пояс",
+          "name": "Противотерновый ремень",
+          "enchant": null
+        },
+        {
+          "slot": "Ноги",
+          "name": "Кольчужные поножи властителя игл",
+          "enchant": null
+        },
+        {
+          "slot": "Ступни",
+          "name": "Сапоги стража",
+          "enchant": "+2 к выносливости и +16 к броне"
+        },
+        {
+          "slot": "Кольцо 1",
+          "name": "Печать Ринна",
+          "enchant": null
+        },
+        {
+          "slot": "Кольцо 2",
+          "name": "Золотое кольцо Талваша",
+          "enchant": null
+        },
+        {
+          "slot": "Аксессуар 1",
+          "name": "Сумка с зельями",
+          "enchant": null
+        },
+        {
+          "slot": "Правая рука",
+          "name": "Отравляющий мститель",
+          "enchant": null
+        },
+        {
+          "slot": "Левая рука",
+          "name": "Украшенный мрамором кулачный щит",
+          "enchant": null
+        },
+        {
+          "slot": "Оружие дальнего боя",
+          "name": "Метательный топорик иглохряка",
+          "enchant": null
+        }
+      ],
+      "avatar": "avatars/mr-droll.png"
+    }
+  }
+}
