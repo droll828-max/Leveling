@@ -31,6 +31,45 @@ const STATUS_LABEL = { running: 'Идёт прокачка', paused: 'Пауза
 let lastStateRaw = '';
 let lastArmoryRaw = '';
 
+// Живой тик у клиента: пока статус running, время и сумма растут от последней
+// публикации (publishedAt + seconds). При публикации нового state.json цифры
+// пересчитываются по свежим данным — в том числе в меньшую сторону.
+let liveState = null;
+let liveTargets = [];
+
+function liveSeconds(c) {
+  const base = c.seconds || 0;
+  if (c.status !== 'running') return base;
+  const t0 = liveState && liveState.publishedAt ? Date.parse(liveState.publishedAt) : NaN;
+  if (Number.isNaN(t0)) return base;
+  return base + Math.max(0, (Date.now() - t0) / 1000);
+}
+
+function liveSum(c, seconds) {
+  if (c.status !== 'running' && typeof c.sumRub === 'number') return c.sumRub;
+  return Math.round(seconds / 3600 * (c.rate || 0));
+}
+
+function charNumbersHtml(c) {
+  const seconds = liveSeconds(c);
+  const sum = liveSum(c, seconds);
+  return '' +
+    '<div class="number-box">' +
+      '<span class="number-label">Отработано</span>' +
+      '<div class="number-timer">' + fmtDuration(seconds) + '</div>' +
+    '</div>' +
+    '<div class="number-box">' +
+      '<span class="number-label">Стоимость</span>' +
+      '<div class="number-sum">' + fmtRub(sum) + ' ₽ <small>' + fmtRub(c.rate || 0) + ' ₽/час</small></div>' +
+    '</div>';
+}
+
+function charMetaHtml(c) {
+  const seconds = liveSeconds(c);
+  const sum = liveSum(c, seconds);
+  return 'Отработано: ' + fmtDuration(seconds) + ' · Стоимость: ' + fmtRub(sum) + ' ₽';
+}
+
 function getParamId() {
   const p = new URLSearchParams(window.location.search);
   return (p.get('id') || '').trim();
@@ -44,10 +83,8 @@ async function fetchJson(url) {
 
 // ---------- рендер ----------
 function renderChar(c, armory, publishedAt) {
-  const seconds = c.seconds || 0;
-  const sum = typeof c.sumRub === 'number' ? c.sumRub : Math.round(seconds / 3600 * (c.rate || 0));
   const runningNote = c.status === 'running'
-    ? '<p class="strip-note">Таймер продолжает идти — цифры зафиксированы на момент последней публикации.</p>'
+    ? '<p class="strip-note">Таймер идёт: цифры обновляются в реальном времени от последней публикации. После остановки и обновления данных исполнителем значения уточняются.</p>'
     : '';
 
   return '' +
@@ -58,16 +95,7 @@ function renderChar(c, armory, publishedAt) {
         '<span class="chip chip--' + escapeHtml(c.status) + '">' + escapeHtml(STATUS_LABEL[c.status] || c.status) + '</span>' +
         '<span class="strip-note">Состояние на ' + fmtDateTime(publishedAt) + '</span>' +
       '</div>' +
-      '<div class="char-numbers">' +
-        '<div class="number-box">' +
-          '<span class="number-label">Отработано</span>' +
-          '<div class="number-timer">' + fmtDuration(seconds) + '</div>' +
-        '</div>' +
-        '<div class="number-box">' +
-          '<span class="number-label">Стоимость</span>' +
-          '<div class="number-sum">' + fmtRub(sum) + ' ₽ <small>' + fmtRub(c.rate || 0) + ' ₽/час</small></div>' +
-        '</div>' +
-      '</div>' +
+      '<div class="char-numbers">' + charNumbersHtml(c) + '</div>' +
       runningNote +
       (c.note ? '<p class="strip-note">' + escapeHtml(c.note) + '</p>' : '') +
     '</div>';
@@ -125,13 +153,13 @@ function renderArmory(a, armoryUrl) {
 }
 
 function renderList(state) {
-  const items = state.characters.map((c) =>
+  const items = state.characters.map((c, i) =>
     '<article class="char-card">' +
       '<div class="char-top">' +
         '<h3 class="char-name">' + escapeHtml(c.name) + '</h3>' +
         '<span class="chip chip--' + escapeHtml(c.status) + '">' + escapeHtml(STATUS_LABEL[c.status] || c.status) + '</span>' +
       '</div>' +
-      '<p class="char-meta">Отработано: ' + fmtDuration(c.seconds || 0) + ' · Стоимость: ' + fmtRub(c.sumRub || 0) + ' ₽</p>' +
+      '<p class="char-meta" data-i="' + i + '">' + charMetaHtml(c) + '</p>' +
       '<div class="char-links"><a class="link-ghost" href="client.html?id=' + encodeURIComponent(c.id) + '">Открыть карточку</a></div>' +
     '</article>').join('');
   return '<h2 class="section-label">Персонажи</h2><div class="chars-grid">' + (items || '<div class="empty-state">Публикаций пока нет.</div>') + '</div>';
@@ -147,6 +175,8 @@ function render() {
     fetchJson('armory.json').catch(() => null)
   ]).then(([state, armory]) => {
     if (state && state.__error) {
+      liveState = null;
+      liveTargets = [];
       app.innerHTML = '<div class="empty-state">Не удалось загрузить состояние (' + escapeHtml(state.__error) + '). ' +
         'Данные появятся после первой публикации исполнителем.</div>';
       armorySection.hidden = true;
@@ -154,21 +184,25 @@ function render() {
     }
     const id = getParamId();
     const publishedAt = state.publishedAt;
+    liveState = state;
 
     if (!id) {
       app.innerHTML = renderList(state);
+      liveTargets = state.characters.map((c, i) => ({ c, kind: 'meta', el: app.querySelector('.char-meta[data-i="' + i + '"]') }));
       armorySection.hidden = true;
       return;
     }
 
     const c = state.characters.find((x) => x.id === id);
     if (!c) {
+      liveTargets = [];
       app.innerHTML = '<div class="empty-state">Персонаж «' + escapeHtml(id) + '» не найден в опубликованных данных.</div>';
       armorySection.hidden = true;
       return;
     }
 
     app.innerHTML = renderChar(c, armory, publishedAt);
+    liveTargets = [{ c, kind: 'card', el: app.querySelector('.char-numbers') }];
     const a = armory && armory.characters && armory.characters[id];
     armoryCard.innerHTML = renderArmory(a, c.armoryUrl);
     armorySection.hidden = false;
@@ -177,6 +211,14 @@ function render() {
 
 // опрос собственных файлов раз в минуту — без внешних запросов
 setInterval(render, 60000);
+
+// живой тик цифр раз в 5 секунд — без запросов, только пересчёт от publishedAt
+setInterval(() => {
+  for (const t of liveTargets) {
+    if (!t.el || !t.el.isConnected) continue;
+    t.el.innerHTML = t.kind === 'card' ? charNumbersHtml(t.c) : charMetaHtml(t.c);
+  }
+}, 5000);
 
 render();
 
